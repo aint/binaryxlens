@@ -6,10 +6,10 @@ import (
 )
 
 var AllProperties = map[string][]*Property{
-	"AWWA Hotel by Ribas": {
+	"AWWA Boutique Hotels by Ribas": {
 		newProperty(
 			propertyParams{
-				Name:                "AWWA Hotel by Ribas B14",
+				Name:                "AWWA Boutique Hotel B14",
 				Address:             "0x216301b87404a5839bf7b8b94c646c4eb96fec79",
 				State:               Rental,
 				Location:            Bali, // Canggu
@@ -22,7 +22,7 @@ var AllProperties = map[string][]*Property{
 		),
 		newProperty(
 			propertyParams{
-				Name:                "AWWA Hotel by Ribas B22",
+				Name:                "AWWA Boutique Hotel B22",
 				Address:             "0xe725a80f426a7d7f5734ba69ccec507251109d09",
 				State:               Rental,
 				Location:            Bali, // Canggu
@@ -35,7 +35,7 @@ var AllProperties = map[string][]*Property{
 		),
 		newProperty(
 			propertyParams{
-				Name:                "AWWA Hotel by Ribas A16",
+				Name:                "AWWA Boutique Hotel A16",
 				Address:             "0xdb8fc93a993e2ab0d9f7d520fd4e616cfb1d85fd",
 				State:               Rental,
 				Location:            Bali, // Canggu
@@ -77,7 +77,7 @@ var AllProperties = map[string][]*Property{
 			},
 		),
 	},
-	"Bingin Magic Story Villas": {
+	"Bingin Magic Story Villa 3": {
 		newProperty(
 			propertyParams{
 				Name:                "Bingin Magic Story Villa 3",
@@ -208,7 +208,7 @@ var AllProperties = map[string][]*Property{
 			},
 		),
 	},
-	"Ecoverse Suites": {
+	"Ecoverse Suite": {
 		newProperty(
 			propertyParams{
 				Name:                "Ecoverse Suite",
