@@ -176,7 +176,7 @@ func buildRentalPayload(property *binaryx.Property, now time.Time) *propertyRent
 
 func rentalProfitSeries(months []binaryx.RentalProfitMonth, value uint) rentalProfit {
 	profit := rentalProfit{}
-	if percent, _, ok := binaryx.TrailingNetRentalYield(months, value, 3, false); ok {
+	if percent, _, ok := binaryx.TrailingNetRentalYield(months, value, binaryx.YieldTrailingMonths, false); ok {
 		profit.NetYieldQuarter = &percent
 	}
 	if percent, basis, ok := binaryx.TrailingNetRentalYield(months, value, 12, true); ok {
