@@ -28,7 +28,6 @@
 
 			"index.state": "State",
 			"index.currentYield": "Current yield",
-			"index.quarterYield": "annualized (3 mo)",
 			"index.all": "All",
 			"index.projects": { one: "{n} project", other: "{n} projects" },
 			"index.empty": "No projects match. Clear the search or choose All.",
@@ -184,7 +183,6 @@
 
 			"index.state": "Стан",
 			"index.currentYield": "Поточна дохідність",
-			"index.quarterYield": "річних (за 3 міс.)",
 			"index.all": "Усі",
 			"index.projects": { one: "{n} проєкт", few: "{n} проєкти", many: "{n} проєктів", other: "{n} проєкту" },
 			"index.empty": "Немає збігів. Очистіть пошук або оберіть «Усі».",

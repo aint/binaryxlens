@@ -57,7 +57,7 @@ func projectLinksHTML(projects []projectRow) string {
 		}
 		yield := `<span class="yield-cell"><span class="metric-label" data-i18n="index.currentYield">Current yield</span><span class="yield-value is-unavailable">—</span></span>`
 		if project.QuarterYield != "" {
-			yield = fmt.Sprintf(`<span class="yield-cell"><span class="metric-label" data-i18n="index.currentYield">Current yield</span><span class="yield-value">%s <small data-i18n="index.quarterYield">annualized (3 mo)</small></span>%s</span>`,
+			yield = fmt.Sprintf(`<span class="yield-cell"><span class="metric-label" data-i18n="index.currentYield">Current yield</span><span class="yield-value">%s</span>%s</span>`,
 				html.EscapeString(project.QuarterYield), yieldSparklineHTML(project.YieldMonthValues))
 		}
 		const projectLinkHTML = `
