@@ -256,6 +256,20 @@ func yieldSparkline(values []float64, labels []string) string {
 
 func renderSparkline(values []float64, title string, segmentColor func(int) string) string {
 	const w, h, pad = 200.0, 24.0, 2.0
+	segments := sparklineSegments(values, w, h, pad, pad, pad, segmentColor)
+	return fmt.Sprintf(
+		`<svg class="spark" viewBox="0 0 %.0f %.0f" width="200" height="24" role="img" aria-label="%s">
+			<title>%s</title>
+			<g fill="none" stroke-width="1.5" stroke-linecap="round">%s</g>
+		</svg>`,
+		w, h, title, title, segments,
+	)
+}
+
+func sparklineSegments(values []float64, width, height, padX, padTop, padBottom float64, segmentColor func(int) string) string {
+	if len(values) < 2 {
+		return ""
+	}
 	min, max := values[0], values[0]
 	for _, value := range values[1:] {
 		if value < min {
@@ -268,23 +282,17 @@ func renderSparkline(values []float64, title string, segmentColor func(int) stri
 	if min == max {
 		min, max = min-1, max+1
 	}
-	innerW, innerH := w-2*pad, h-2*pad
+	innerW, innerH := width-2*padX, height-padTop-padBottom
 	span := max - min
 	var segments strings.Builder
 	for i := 1; i < len(values); i++ {
-		x1 := pad + float64(i-1)*innerW/float64(len(values)-1)
-		y1 := pad + (max-values[i-1])*innerH/span
-		x2 := pad + float64(i)*innerW/float64(len(values)-1)
-		y2 := pad + (max-values[i])*innerH/span
+		x1 := padX + float64(i-1)*innerW/float64(len(values)-1)
+		y1 := padTop + (max-values[i-1])*innerH/span
+		x2 := padX + float64(i)*innerW/float64(len(values)-1)
+		y2 := padTop + (max-values[i])*innerH/span
 		fmt.Fprintf(&segments, `<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s"/>`, x1, y1, x2, y2, segmentColor(i))
 	}
-	return fmt.Sprintf(
-		`<svg class="spark" viewBox="0 0 %.0f %.0f" width="200" height="24" role="img" aria-label="%s">
-			<title>%s</title>
-			<g fill="none" stroke-width="1.5" stroke-linecap="round">%s</g>
-		</svg>`,
-		w, h, title, title, segments.String(),
-	)
+	return segments.String()
 }
 
 func formatDelta(v *big.Int) string {

@@ -4,7 +4,6 @@ import (
 	_ "embed"
 	"fmt"
 	"html"
-	"math"
 	"math/big"
 	"sort"
 	"strings"
@@ -29,7 +28,7 @@ type projectRow struct {
 	Score            int
 	ScoreTier        string
 	QuarterYield     string
-	YieldMonthPoints []int
+	YieldMonthValues []float64
 }
 
 func WriteIndex(path string, updated time.Time, projects []*binaryx.Project) error {
@@ -59,7 +58,7 @@ func projectLinksHTML(projects []projectRow) string {
 		yield := `<span class="yield-cell"><span class="metric-label" data-i18n="index.currentYield">Current yield</span><span class="yield-value is-unavailable">—</span></span>`
 		if project.QuarterYield != "" {
 			yield = fmt.Sprintf(`<span class="yield-cell"><span class="metric-label" data-i18n="index.currentYield">Current yield</span><span class="yield-value">%s <small data-i18n="index.quarterYield">annualized (3 mo)</small></span>%s</span>`,
-				html.EscapeString(project.QuarterYield), yieldSparklineHTML(project.YieldMonthPoints))
+				html.EscapeString(project.QuarterYield), yieldSparklineHTML(project.YieldMonthValues))
 		}
 		const projectLinkHTML = `
 			<a href="%s">
@@ -105,7 +104,7 @@ func projectRows(projects []*binaryx.Project) []projectRow {
 		project := projectByName[name]
 		properties := project.Properties
 		score := project.Score()
-		quarterYield, yieldMonthPoints := projectYield(properties)
+		quarterYield, yieldMonthValues := projectYield(properties)
 		projectRow := projectRow{
 			Name:             name,
 			Href:             ProjectReportsPath + projectReportFile(name),
@@ -115,7 +114,7 @@ func projectRows(projects []*binaryx.Project) []projectRow {
 			Score:            score,
 			ScoreTier:        binaryx.ScoreTier(score),
 			QuarterYield:     quarterYield,
-			YieldMonthPoints: yieldMonthPoints,
+			YieldMonthValues: yieldMonthValues,
 		}
 		projectRows = append(projectRows, projectRow)
 	}
@@ -158,13 +157,7 @@ func propertyStateLabels(properties []*binaryx.Property) []string {
 	return labels
 }
 
-const (
-	yieldChartFlatY   = 16
-	yieldChartBottomY = 28
-	yieldChartHeight  = 24
-)
-
-func projectYield(properties []*binaryx.Property) (string, []int) {
+func projectYield(properties []*binaryx.Property) (string, []float64) {
 	months := make(map[time.Time]*big.Int)
 	var value uint
 	for _, property := range properties {
@@ -212,36 +205,20 @@ func projectYield(properties []*binaryx.Property) (string, []int) {
 	if len(values) > propertyYieldTrendMonths {
 		values = values[len(values)-propertyYieldTrendMonths:]
 	}
-	points := make([]int, len(values))
-	minYield, maxYield := values[0], values[0]
-	for _, yield := range values[1:] {
-		minYield = math.Min(minYield, yield)
-		maxYield = math.Max(maxYield, yield)
-	}
-	for i, yield := range values {
-		points[i] = yieldChartFlatY
-		if maxYield != minYield {
-			points[i] = yieldChartBottomY - int(math.Round((yield-minYield)/(maxYield-minYield)*yieldChartHeight))
-		}
-	}
-	return fmt.Sprintf("%.1f%%", percent), points
+	return fmt.Sprintf("%.1f%%", percent), values
 }
 
-func yieldSparklineHTML(points []int) string {
-	if len(points) < 2 {
+func yieldSparklineHTML(values []float64) string {
+	if len(values) < 2 {
 		return ""
 	}
-	var segments strings.Builder
-	for i := 1; i < len(points); i++ {
-		x1 := 2 + float64(i-1)*82/float64(len(points)-1)
-		x2 := 2 + float64(i)*82/float64(len(points)-1)
-		color := "#a6a5a5"
-		if points[i] < points[i-1] {
-			color = "#26954f"
-		} else if points[i] > points[i-1] {
-			color = "#cf291d"
+	segments := sparklineSegments(values, 86, 34, 2, 4, 6, func(i int) string {
+		if values[i] > values[i-1] {
+			return "#26954f"
+		} else if values[i] < values[i-1] {
+			return "#cf291d"
 		}
-		fmt.Fprintf(&segments, `<line x1="%.1f" y1="%d" x2="%.1f" y2="%d" stroke="%s"/>`, x1, points[i-1], x2, points[i], color)
-	}
-	return fmt.Sprintf(`<span class="yield-trend"><svg viewBox="0 0 86 34" preserveAspectRatio="none" role="img" data-i18n-aria="index.yieldTrendAria"><g fill="none" stroke-width="1.5" stroke-linecap="round">%s</g></svg></span>`, segments.String())
+		return "#a6a5a5"
+	})
+	return fmt.Sprintf(`<span class="yield-trend"><svg viewBox="0 0 86 34" preserveAspectRatio="none" role="img" data-i18n-aria="index.yieldTrendAria"><g fill="none" stroke-width="1.5" stroke-linecap="round">%s</g></svg></span>`, segments)
 }
