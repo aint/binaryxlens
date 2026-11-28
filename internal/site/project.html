@@ -871,7 +871,8 @@ td.trend.flat { color: #888; }
 		const params = new URLSearchParams();
 		params.set("q", address);
 		params.set("lang", window.i18n.lang);
-		return "<td class=\"address\"><a href=\"../holders.html?" + escapeHtml(params.toString()) + "\">" + escapeHtml(address) + "</a></td>";
+		const label = address.length > 14 ? address.slice(0, 8) + "..." + address.slice(-6) : address;
+		return "<td class=\"address\"><a href=\"../holders.html?" + escapeHtml(params.toString()) + "\" title=\"" + escapeHtml(address) + "\">" + escapeHtml(label) + "</a></td>";
 	}
 
 	function holderRow(h, i, withProperties) {
